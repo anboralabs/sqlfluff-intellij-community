@@ -26,7 +26,8 @@ class LinterDefaultSettingsPanel : LinterSettingsPanel {
             homeLocation = "",
             linter = LinterConfig.GLOBAL,
             configPath = "",
-            executeWhenSave = true
+            executeWhenSave = true,
+            defaultMode = false
         )
         this.settingsForm = LinterProjectSettingsForm(project, model)
         this.mainPanel = settingsForm.createComponent()
@@ -40,6 +41,7 @@ class LinterDefaultSettingsPanel : LinterSettingsPanel {
         val settings = project.service<LinterExecutionService>()
         return model.homeLocation != toolchainSettings.toolchainLocation
                 || model.executeWhenSave != settings.executeWhenSave
+                || model.defaultMode != settings.defaultMode
                 || model.linter != settings.linter
                 || model.configPath != settings.configLocation
     }
@@ -58,7 +60,8 @@ class LinterDefaultSettingsPanel : LinterSettingsPanel {
             LinterExecutionService.LinterConfigSettings(
                 this.model.linter,
                 this.model.configPath,
-                this.model.executeWhenSave
+                this.model.executeWhenSave,
+                this.model.defaultMode
             )
         )
     }
@@ -70,6 +73,7 @@ class LinterDefaultSettingsPanel : LinterSettingsPanel {
             linter = settings.linter
             configPath = settings.configLocation
             executeWhenSave = settings.executeWhenSave
+            defaultMode = settings.defaultMode
         }
         settingsForm.reset()
         mainPanel.reset()

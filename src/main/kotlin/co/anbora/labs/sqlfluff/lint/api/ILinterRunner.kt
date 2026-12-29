@@ -24,7 +24,8 @@ data class CommandLineParams(
     val toolchain: LinterToolchain,
     val configPath: String,
     val workDirectory: Path?,
-    val filePath: String
+    val filePath: String,
+    val defaultMode: Boolean
 )
 
 data class ScanParams(
@@ -59,7 +60,7 @@ abstract class ILinterRunner : ILintExecutor {
         val filePath = getFilePath(state)
         val stdinText = getStdinText(state)
 
-        val params = CommandLineParams(toolchain, configPath, workDirectory, filePath)
+        val params = CommandLineParams(toolchain, configPath, workDirectory, filePath, request.defaultMode)
         val commandLine = buildCommandLine(params)
 
         val scanParams = ScanParams(commandLine, filePath, stdinText)
@@ -94,8 +95,10 @@ abstract class ILinterRunner : ILintExecutor {
 
         addFileParameters(commandLine, params.filePath)
 
-        commandLine.addParameter("--config")
-        commandLine.addParameter(params.configPath)
+        if (!params.defaultMode) {
+            commandLine.addParameter("--config")
+            commandLine.addParameter(params.configPath)
+        }
         commandLine.addParameter("--format")
         commandLine.addParameter("json")
         commandLine.setWorkDirectory(params.workDirectory?.toFile())

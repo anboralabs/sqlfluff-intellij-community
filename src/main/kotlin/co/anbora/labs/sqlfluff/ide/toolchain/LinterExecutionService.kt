@@ -21,11 +21,16 @@ class LinterExecutionService(
         get() = state.configPath
     val executeWhenSave: Boolean
         get() = state.executeWhenSave
+    val defaultMode: Boolean
+        get() = state.defaultMode
 
     fun setLinterSettingOption(options: LinterConfigSettings) {
         state.linter = options.linter
         state.configPath = options.configPath
         state.executeWhenSave = options.executeWhenSave
+        if (options.defaultMode != null) {
+            state.defaultMode = options.defaultMode
+        }
     }
 
     fun setConfigPath(configPath: String) {
@@ -45,11 +50,14 @@ class LinterExecutionService(
         var configPath: String = ""
         @Attribute("executeWhenSave")
         var executeWhenSave: Boolean = true
+        @Attribute("defaultMode")
+        var defaultMode: Boolean = false
     }
 
     class LinterConfigSettings(
         val linter: LinterConfig,
         val configPath: String,
-        val executeWhenSave: Boolean
+        val executeWhenSave: Boolean,
+        val defaultMode: Boolean? = null
     )
 }
