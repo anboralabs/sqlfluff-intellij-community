@@ -4,6 +4,7 @@ import co.anbora.labs.sqlfluff.ide.startup.InitConfigFiles.Companion.DEFAULT_CON
 import co.anbora.labs.sqlfluff.ide.toolchain.LinterExecutionService
 import co.anbora.labs.sqlfluff.ide.toolchain.LinterKnownToolchainsState
 import co.anbora.labs.sqlfluff.ide.ui.ExecuteWhenView
+import co.anbora.labs.sqlfluff.ide.ui.ExecutionModeView
 import co.anbora.labs.sqlfluff.ide.ui.GlobalConfigView
 import co.anbora.labs.sqlfluff.ide.ui.PropertyTable
 import co.anbora.labs.sqlfluff.ide.utils.pathAsPath
@@ -23,7 +24,6 @@ import com.intellij.ui.dsl.builder.panel
 import java.nio.file.Path
 import java.util.function.Consumer
 import javax.swing.BorderFactory
-import javax.swing.JSeparator
 import kotlin.io.path.absolutePathString
 
 class LinterProjectSettingsForm(private val project: Project, private val model: Model) {
@@ -32,13 +32,15 @@ class LinterProjectSettingsForm(private val project: Project, private val model:
         var homeLocation: String,
         var linter: LinterConfig,
         var configPath: String,
-        var executeWhenSave: Boolean
+        var executeWhenSave: Boolean,
+        var defaultMode: Boolean
     )
 
     private val settings = project.service<LinterExecutionService>()
 
     private val globalConfigView = GlobalConfigView(enableLinterBehavior(), settings)
     private val executeView = ExecuteWhenView(executeWhenBehavior(), settings)
+    private val defaultModeView = ExecutionModeView(executeModeBehavior(), settings)
 
     private val linterConfigPathField = LinterToolchainPathChoosingComboBox(
         { getFileSelector() },
@@ -131,6 +133,10 @@ class LinterProjectSettingsForm(private val project: Project, private val model:
         model.executeWhenSave = it
     }
 
+    private fun executeModeBehavior(): Consumer<Boolean> = Consumer {
+        model.defaultMode = it
+    }
+
     private fun callbackConfigFile(configFile: LinterConfigFile) {
         val templater = configFile.getTemplater()
         val isDbt = templater.contains(DBT_TEMPLATER)
@@ -167,6 +173,11 @@ class LinterProjectSettingsForm(private val project: Project, private val model:
                 cell(executeView.getComponent())
                     .align(AlignX.FILL)
             }
+            separator()
+            row {
+                cell(defaultModeView.getComponent())
+                    .align(AlignX.FILL)
+            }
         }.withBorder(BorderFactory.createEmptyBorder(5, 0, 0, 0))
     }
 
@@ -174,5 +185,6 @@ class LinterProjectSettingsForm(private val project: Project, private val model:
         toolchainChooser.select(model.homeLocation)
         globalConfigView.reset()
         executeView.reset()
+        defaultModeView.reset()
     }
 }

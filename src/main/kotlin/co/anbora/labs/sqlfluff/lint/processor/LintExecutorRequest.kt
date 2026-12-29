@@ -13,4 +13,5 @@ data class LintExecutorRequest(
     val toolchain: LinterToolchain,
     val psiFinder: PsiFinderFlavor,
     val quickFixer: QuickFixFlavor,
+    val defaultMode: Boolean = false
 )
